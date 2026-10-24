@@ -96,7 +96,21 @@ export class OpenRouterProvider implements LlmProvider {
         );
       }
 
-      const json = (await response.json()) as OpenAiCompatibleChatResponse;
+      const contentType = response.headers?.get?.('content-type') || '';
+      if (contentType.includes('text/html')) {
+        throw new ServiceUnavailableException(
+          `LLM_BASE_URL returned an HTML webpage instead of a JSON API response. Ensure LLM_BASE_URL points to https://openrouter.ai/api/v1.`,
+        );
+      }
+
+      let json: OpenAiCompatibleChatResponse;
+      try {
+        json = (await response.json()) as OpenAiCompatibleChatResponse;
+      } catch {
+        throw new ServiceUnavailableException(
+          `OpenRouter endpoint (${endpoint}) returned non-JSON content. Ensure LLM_BASE_URL is set to https://openrouter.ai/api/v1.`,
+        );
+      }
       const content = json.choices?.[0]?.message?.content?.trim();
 
       if (!content) {
