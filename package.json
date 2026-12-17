@@ -4,6 +4,7 @@
   "private": true,
   "packageManager": "pnpm@11.10.0",
   "scripts": {
+    "predev": "pnpm db:generate && pnpm --filter @memomind/database build && pnpm --filter @memomind/shared build",
     "dev": "pnpm --parallel --filter \"./apps/*\" dev",
     "dev:web": "pnpm --filter @memomind/web dev",
     "dev:api": "pnpm --filter @memomind/api dev",
